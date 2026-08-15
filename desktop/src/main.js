@@ -445,6 +445,8 @@ if (!gotLock) {
               if (window.desktopShell) {
                 try { await window.desktopShell.minimize(); } catch (e) { out.minErr = String(e); }
               }
+              // 终态探针：只跑一次，避免每 12s 重复最小化窗口
+              clearInterval(mediaTimer);
             }
             return JSON.stringify(out);
           })()`)
@@ -461,8 +463,6 @@ if (!gotLock) {
           }, 1500);
         };
         const mediaTimer = setInterval(mediaProbe, 12_000);
-        const stopMediaProbe = () => clearInterval(mediaTimer);
-        void stopMediaProbe;
       }
 
       // dsh 意外退出：弹窗提示后退出（会话以 JSONL 持久化，不自动拉起）

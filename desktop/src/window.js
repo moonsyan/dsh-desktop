@@ -1,7 +1,8 @@
 // src/window.js — 主窗口 + 托盘
 //
 // 安全基线：
-//   - sandbox: true / contextIsolation: true / nodeIntegration: false / 无 preload
+//   - sandbox: true / contextIsolation: true / nodeIntegration: false
+//   - 仅最小 preload（src/preload.js，contextBridge 窗口控制桥，无文件/网络能力）
 //   - 新窗口与外链一律交给系统浏览器（仅 http/https）
 //   - will-navigate 阻止导航离开宿主 origin
 //   - 关闭窗口 = 隐藏（托盘驻留），托盘「退出」才真正退出

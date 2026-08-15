@@ -397,6 +397,9 @@ export function apply(ctx) {
             }
             if (req.method === "POST") {
               handleMediaUpload(req, res, (ok, message) => {
+                // 超限/中断路径已 writeHead+end 过（如 413 后 destroy 触发 error），
+                // 再次写响应会抛 ERR_HTTP_HEADERS_SENT；已结束则直接忽略
+                if (res.writableEnded) return;
                 if (ok) {
                   sendJson(res, 200, { ok: true, name: message, url: `/desktop-ext/media?name=${encodeURIComponent(message)}` });
                   persist();
