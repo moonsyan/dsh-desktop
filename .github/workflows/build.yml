@@ -7,6 +7,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# 同一分支的连续 push 串行执行：多个 run 并发发布同名 Release 会互相
+# delete/create 竞争（一个删掉另一个刚建好的），排队等待则最终版本正确
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     strategy:
