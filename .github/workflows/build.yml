@@ -60,3 +60,37 @@ jobs:
             desktop/dist/*.blockmap
             desktop/dist/latest*.yml
           if-no-files-found: warn
+
+  # 三平台构建全部成功后，把安装包汇总发布到 GitHub Release
+  # 版本号取自 desktop/package.json；同名 Release 已存在则删除重建（随新版本覆盖）
+  release:
+    needs: build
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: dsh-desktop-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./desktop/package.json').version")
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag
+          fi
+          gh release create "$TAG" release-assets/* \
+            --title "DeepSeek Harness Desktop v${VERSION}" \
+            --notes "三平台安装包：Windows（NSIS 安装包 + portable 便携版）、macOS（dmg + zip）、Linux（AppImage + deb）。" \
+            --latest
