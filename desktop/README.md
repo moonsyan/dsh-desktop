@@ -182,7 +182,9 @@ dsh plugin --profile web add D:/project/harness/plugins/dsh-desktop-ext
 - **官方 developer preview**：官方明示会有破坏性变更。壳只依赖两个稳定接缝
   （`--host/--port` 参数与就绪行），官方升级 = 升级用户侧 dsh，壳无需改动；
   接缝若变，`npm run smoke` 会立刻暴露
-- 图标为程序化生成（蓝圆 + 白描边），未内置品牌资源文件
+- 应用图标为品牌蓝圆底 + 白色 DeepSeek logo：打包图标（`build/icon.png`，由
+  `scripts/gen-build-icon.js` 生成，electron-builder 自动转 .ico/.icns/Linux png）
+  与运行时窗口/托盘图标（`src/icon/*.svg` 光栅化）同款视觉
 
 ## 项目结构
 
