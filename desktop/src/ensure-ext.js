@@ -15,7 +15,7 @@ import {
   readFileSync,
   rmSync,
 } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findDsh } from "../shared/find-dsh.mjs";
 
@@ -91,7 +91,16 @@ export function ensureDesktopExt() {
   const isListed = () => {
     try {
       const manifest = JSON.parse(readFileSync(manifestPath(), "utf8"));
-      return (manifest.dsh?.profile?.bundles ?? []).includes(EXT_NAME);
+      if (!(manifest.dsh?.profile?.bundles ?? []).includes(EXT_NAME)) return false;
+      // 校验依赖记录的 link 目标真实存在：插件目录被移动/删除后（死链接）
+      // dsh 启动会解析 bundle 失败而崩溃，这里必须检出并触发重装自愈
+      const dep = manifest.dependencies?.[EXT_NAME];
+      if (typeof dep === "string" && dep.startsWith("link:")) {
+        const target = dep.slice("link:".length);
+        const abs = isAbsolute(target) ? target : join(dirname(manifestPath()), target);
+        return existsSync(join(abs, "package.json"));
+      }
+      return true; // 非 link 形态（npm 包等）无法就地校验，信任 bundles 清单
     } catch {
       return false;
     }
