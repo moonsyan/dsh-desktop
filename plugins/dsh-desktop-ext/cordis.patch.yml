@@ -1,0 +1,6 @@
+# dsh-desktop-ext bundle patch: insert the extension row into the loader.
+# Applied after dsh-web-app's insert; the profile's own cordis.patch.yml and
+# any --patch overlays still come later.
+- insert:
+    - id: desktop-ext
+      name: 'dsh-desktop-ext'

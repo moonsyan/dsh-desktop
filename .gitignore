@@ -1,0 +1,16 @@
+# 本地维护文档（不入库）
+插件发布与安装指南.md
+
+# harness 宿主运行时（不属于 dsh-desktop 项目）
+tui/
+
+# 构建与运行产物
+*.tgz
+node_modules/
+dist/
+.runtime/
+*.log
+
+# 系统文件
+Thumbs.db
+.DS_Store
