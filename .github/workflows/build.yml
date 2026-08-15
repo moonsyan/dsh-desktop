@@ -17,6 +17,8 @@ jobs:
             args: --win
           - os: macos-latest
             args: --mac
+          - os: macos-13
+            args: --mac --x64
           - os: ubuntu-latest
             args: --linux
     runs-on: ${{ matrix.os }}
@@ -92,5 +94,5 @@ jobs:
           fi
           gh release create "$TAG" release-assets/* \
             --title "DeepSeek Harness Desktop v${VERSION}" \
-            --notes "三平台安装包：Windows（NSIS 安装包 + portable 便携版）、macOS（dmg + zip）、Linux（AppImage + deb）。" \
+            --notes "安装包：Windows（NSIS 安装包 + portable 便携版，x64）、macOS（dmg + zip，Apple Silicon arm64 与 Intel x64）、Linux（AppImage + deb，x64）。" \
             --latest

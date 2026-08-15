@@ -1,6 +1,6 @@
 {
   "name": "dsh-desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DeepSeek Harness 桌面端：原生窗口壳（Electron），零前端分叉，直接托管官方 Web UI",
   "author": "ming <1367992691@qq.com>",
   "repository": {
