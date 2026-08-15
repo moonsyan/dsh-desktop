@@ -42,7 +42,8 @@ jobs:
       - name: Build (${{ matrix.os }})
         working-directory: desktop
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 不发布到 GitHub Releases（--publish never）；显式设置 GH_TOKEN 反而会让
+          # electron-builder 尝试解析发布配置，CI 上无 repository 信息时崩溃
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: npx electron-builder ${{ matrix.args }} --publish never
 

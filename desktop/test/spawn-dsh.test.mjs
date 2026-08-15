@@ -19,6 +19,9 @@ test("spawnDsh: 转发就绪行，killTree 后 waitExit 收敛", async () => {
         if (line.includes("dsh web:")) readyLine = line;
       },
     });
+    // 尽早挂上 exit 监听：exit 事件只触发一次，晚注册（如 killTree 之后）
+    // 在 POSIX 上会因事件已丢失而永不 resolve
+    const exitPromise = waitExit();
 
     const deadline = Date.now() + 5000;
     while (!readyLine && Date.now() < deadline) {
@@ -29,7 +32,7 @@ test("spawnDsh: 转发就绪行，killTree 后 waitExit 收敛", async () => {
     assert.ok(source);
 
     await killTree(child);
-    const code = await waitExit();
+    const code = await exitPromise;
     assert.equal(typeof code, "number");
   } finally {
     if (prev === undefined) delete process.env.DSH_BIN;

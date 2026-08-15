@@ -63,11 +63,17 @@ export function spawnDsh({ args, cwd = process.cwd(), env = {}, logFile, onReady
 
   const waitExit = () =>
     new Promise((resolve) => {
-      child.on("exit", (code) => {
-        logEnded = true;
-        if (log) log.end();
+      // 子进程可能先于本监听注册就已退出（exit 事件只触发一次）：
+      // 已退出则直接收敛，并补齐日志收尾，避免 write-after-end / 永不 resolve
+      const done = (code) => {
+        if (!logEnded) {
+          logEnded = true;
+          if (log) log.end();
+        }
         resolve(code ?? -1);
-      });
+      };
+      if (child.exitCode !== null) return done(child.exitCode);
+      child.once("exit", done);
     });
 
   return { child, source, waitExit };
@@ -84,8 +90,18 @@ export async function killTree(child) {
     const { spawnSync } = await import("node:child_process");
     spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { stdio: "ignore" });
   } else {
+    // SIGTERM 后等待 exit 事件收敛（最多 5s），而非固定睡眠：
+    // 固定睡眠会让 exit 事件在无人监听时触发并丢失，后续 waitExit() 永不 resolve
     child.kill("SIGTERM");
-    await new Promise((r) => setTimeout(r, 5000));
-    if (child.exitCode === null) child.kill("SIGKILL");
+    await new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        resolve();
+      }, 5000);
+      child.once("exit", () => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
   }
 }
